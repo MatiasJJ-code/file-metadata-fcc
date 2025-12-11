@@ -1,0 +1,17 @@
+{
+  "name": "file-metadata-fcc",
+  "version": "1.0.0",
+  "description": "FreeCodeCamp File Metadata Microservice",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "keywords": ["freecodecamp", "metadata", "upload"],
+  "author": "Matias",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.18.0",
+    "multer": "^1.4.5-lts.1",
+    "cors": "^2.8.5"
+  }
+}

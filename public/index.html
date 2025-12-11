@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>File Metadata Microservice</title>
+    <link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500&display=swap">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📁 File Metadata Microservice</h1>
+            <p class="subtitle">FreeCodeCamp Back End Development and APIs Project</p>
+        </header>
+        
+        <main>
+            <section class="upload-section">
+                <h2>Upload a File</h2>
+                <p>Select any file to get its metadata (name, type, size)</p>
+                
+                <!-- FORMULARIO CRÍTICO: debe tener enctype="multipart/form-data" -->
+                <form id="uploadForm" enctype="multipart/form-data">
+                    <div class="file-input-container">
+                        <!-- INPUT CRÍTICO: debe tener name="upfile" -->
+                        <input 
+                            type="file" 
+                            id="fileInput" 
+                            name="upfile" 
+                            required
+                            aria-label="Choose file"
+                        >
+                        <label for="fileInput" class="file-label">
+                            <span>📁 Choose File</span>
+                        </label>
+                    </div>
+                    
+                    <button type="submit" class="upload-btn">
+                        📤 Upload & Analyze
+                    </button>
+                </form>
+                
+                <div class="requirements">
+                    <h3>⚠️ Important Requirements:</h3>
+                    <ul>
+                        <li>Form field must be named <code>upfile</code> ✅</li>
+                        <li>Endpoint: <code>POST /api/fileanalyse</code> ✅</li>
+                        <li>Response: JSON with <code>name</code>, <code>type</code>, <code>size</code> ✅</li>
+                    </ul>
+                </div>
+            </section>
+            
+            <section class="result-section">
+                <h2>File Metadata</h2>
+                <div class="result-placeholder" id="resultPlaceholder">
+                    <p>Select a file and click upload to see metadata here.</p>
+                </div>
+                <div class="result-container" id="resultContainer" style="display: none;">
+                    <pre id="resultOutput"></pre>
+                </div>
+            </section>
+            
+            <section class="api-test">
+                <h2>API Testing</h2>
+                <p>You can also test the API directly using curl:</p>
+                <div class="code-block">
+                    <code>
+                        curl -X POST -F "upfile=@yourfile.txt" https://your-replit-url.repl.co/api/fileanalyse
+                    </code>
+                </div>
+            </section>
+        </main>
+        
+        <footer>
+            <p>By <a href="https://www.freecodecamp.org/" target="_blank">FreeCodeCamp</a></p>
+        </footer>
+    </div>
+    
+    <script>
+        // JavaScript para manejar la subida del archivo
+        document.getElementById('uploadForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const fileInput = document.getElementById('fileInput');
+            const resultOutput = document.getElementById('resultOutput');
+            const resultContainer = document.getElementById('resultContainer');
+            const resultPlaceholder = document.getElementById('resultPlaceholder');
+            
+            if (!fileInput.files[0]) {
+                alert('Please select a file first');
+                return;
+            }
+            
+            const formData = new FormData();
+            formData.append('upfile', fileInput.files[0]);
+            
+            try {
+                // Mostrar indicador de carga
+                const uploadBtn = document.querySelector('.upload-btn');
+                const originalText = uploadBtn.textContent;
+                uploadBtn.textContent = '⏳ Uploading...';
+                uploadBtn.disabled = true;
+                
+                // Enviar archivo al servidor
+                const response = await fetch('/api/fileanalyse', {
+                    method: 'POST',
+                    body: formData
+                    // NO establecer Content-Type header - FormData lo hace automáticamente
+                });
+                
+                const result = await response.json();
+                
+                // Mostrar resultado
+                resultPlaceholder.style.display = 'none';
+                resultContainer.style.display = 'block';
+                resultOutput.textContent = JSON.stringify(result, null, 2);
+                
+                console.log('✅ Metadata received:', result);
+                
+            } catch (error) {
+                console.error('❌ Upload error:', error);
+                resultOutput.textContent = `Error: ${error.message}`;
+                resultPlaceholder.style.display = 'none';
+                resultContainer.style.display = 'block';
+            } finally {
+                // Restaurar botón
+                const uploadBtn = document.querySelector('.upload-btn');
+                uploadBtn.textContent = originalText;
+                uploadBtn.disabled = false;
+            }
+        });
+        
+        // Mostrar nombre del archivo seleccionado
+        document.getElementById('fileInput').addEventListener('change', function(e) {
+            const fileName = e.target.files[0]?.name || 'No file chosen';
+            const label = document.querySelector('.file-label span');
+            label.textContent = `📁 ${fileName}`;
+        });
+    </script>
+</body>
+</html>
